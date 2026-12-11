@@ -304,7 +304,7 @@ body {
 }
 
 /* ---------- Demo interativa (cap. 03) ---------- */
-.demo { margin-top: clamp(60px, 8vw, 110px); max-width: 1080px; margin-left: auto; }
+.demo { margin-top: clamp(60px, 8vw, 110px); max-width: 1080px; margin-left: auto; scroll-margin-top: 92px; }
 .demo-frame { border: 2px solid var(--pine-1); box-shadow: 14px 14px 0 var(--pine-1); background: var(--pine-2); }
 .demo-frame iframe { display: block; width: 100%; height: clamp(560px, 78vh, 800px); border: 0; background: var(--paper); }
 .demo-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
