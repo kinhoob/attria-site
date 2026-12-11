@@ -300,6 +300,7 @@ body {
   .col-d, .col-e { grid-column: span 6; margin-top: 0; transform: none; }
   .hero-ctas .btn { width: 100%; }
   .film .btn { width: 100%; }
+  .demo { position: relative; z-index: 4; background: var(--paper); }
   .footer-in { justify-content: center; text-align: center; }
 }
 
