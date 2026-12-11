@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Attria — A clínica cheia, sem cadeira vazia</title>
-<meta name="description" content="Attria é o sistema de gestão para clínicas que blinda a agenda com sinal no Pix, atende pacientes no WhatsApp 24h e mostra em reais quanto recuperou para a sua clínica.">
-<meta property="og:title" content="Attria — Gestão para clínicas que não aceitam cadeira vazia">
-<meta property="og:description" content="Agenda blindada com sinal no Pix, atendente com IA no WhatsApp e o raio-X do caixa todos os dias.">
+<title>Attria | Gestão para clínicas</title>
+<meta name="description" content="Organize a agenda, acompanhe a chegada dos pacientes e confira os recebimentos no Attria. Experimente a demo interativa de uma clínica fictícia.">
+<meta property="og:title" content="Attria | Gestão para clínicas">
+<meta property="og:description" content="Agenda, recepção e financeiro em um só sistema. Experimente a demo interativa do Attria.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/shot-dashboard.png">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Manrope:wght@300..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=batimento-vertical">
 </head>
 <body>
 
@@ -32,42 +32,43 @@
 </header>
 
 <main id="top">
+  <svg class="pulse-spine" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="pulse-ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1"></linearGradient>
+      <path id="pulse-trace" vector-effect="non-scaling-stroke" />
+      <clipPath id="pulse-reveal"><rect width="48" height="0" /></clipPath>
+    </defs>
+    <use class="pulse-base" href="#pulse-trace" />
+    <use class="pulse-active" href="#pulse-trace" clip-path="url(#pulse-reveal)" />
+  </svg>
 
   <!-- ═══════════════════ CAP. 00 · ABERTURA ═══════════════════ -->
   <section class="hero">
-    <div class="hero-mark" aria-hidden="true">
-      <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="none" stroke="#0d2b26" stroke-width="1.4"/><path d="M12 34H22L27.5 18L35 46L41 28L45 34H52" stroke="#0d2b26" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
     <div class="wrap">
       <div class="hero-meta">
         <span class="kicker">Sistema de gestão para clínicas</span>
         <span class="kicker kicker-dim">Edição 01 · Recife, Brasil</span>
       </div>
-      <h1 class="hero-title">
-        <span class="line"><span>A clínica que cobra</span></span>
-        <span class="line"><span>sinal no Pix <em>não tem</em></span></span>
-        <span class="line"><span><em>cadeira vazia.</em></span></span>
-      </h1>
-      <div class="hero-foot">
-        <p class="lede">O Attria blinda sua agenda com sinal na hora de marcar, atende seus pacientes no WhatsApp 24 horas por dia e mostra toda manhã, em reais, quanto já entrou no caixa.</p>
-        <div class="hero-ctas">
-          <a class="btn" data-cta href="#">Agendar demonstração</a>
-          <a class="btn btn-line" href="#dentro">Ver por dentro ↓</a>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title">
+            <span class="line"><span>A rotina da</span></span>
+            <span class="line"><span>sua clínica,</span></span>
+            <span class="line"><span><em>em um só lugar.</em></span></span>
+          </h1>
+          <p class="lede">Com o Attria, você confirma consultas, acompanha quem chegou e confere o que entrou no caixa. Da agenda à recepção, sem trocar de sistema.</p>
+          <div class="hero-ctas">
+            <a class="btn" href="#demo">Testar a demo ↓</a>
+            <a class="btn btn-line" data-cta href="#">Agendar demonstração</a>
+          </div>
         </div>
+        <figure class="hero-shot">
+          <img src="assets/shot-dashboard.png" alt="Painel do Attria com caixa, consultas e fila de ações" width="1920" height="1080" fetchpriority="high">
+          <figcaption><span>01 / PAINEL</span> Raio-X do dia</figcaption>
+        </figure>
       </div>
-      <figure class="hero-shot" data-parallax="0.12">
-        <img src="assets/shot-dashboard.png" alt="Painel Raio-X do dia do Attria" >
-        <figcaption>Raio-X do dia — o caixa da clínica, toda manhã</figcaption>
-      </figure>
     </div>
   </section>
-
-  <!-- ═══════════════════ TRAÇO ═══════════════════ -->
-  <div class="ekg" aria-hidden="true">
-    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-      <path class="ekg-path" pathLength="100" d="M0 60 H330 L355 20 L385 95 L415 35 L440 60 H720 L745 20 L775 95 L805 35 L830 60 H1110 L1135 20 L1165 95 L1195 35 L1220 60 H1440" fill="none" stroke="#0e8a67" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </div>
 
   <!-- ═══════════════════ CAP. 01 · A DOR ═══════════════════ -->
   <section class="chapter" id="dor">
@@ -180,26 +181,26 @@
 
         <div class="collage">
           <figure class="col-shot col-a" data-parallax="0.08">
-            <img src="assets/shot-agenda.png" alt="Agenda Blindada com sala de espera ao vivo" loading="lazy">
+            <img src="assets/shot-agenda.png" alt="Agenda Blindada com sala de espera ao vivo" width="1920" height="1080" loading="lazy">
             <figcaption>Agenda Blindada · sala de espera ao vivo</figcaption>
           </figure>
           <figure class="col-shot col-b" data-parallax="0.16">
-            <img src="assets/shot-financeiro.png" alt="Financeiro da clínica" loading="lazy">
+            <img src="assets/shot-financeiro.png" alt="Financeiro da clínica" width="1920" height="1080" loading="lazy">
             <figcaption>Financeiro · o que entrou, o que sobrou</figcaption>
           </figure>
           <figure class="col-shot col-c" data-parallax="0.05">
-            <img src="assets/shot-clinica.png" alt="Site da clínica gerado pelo Attria" loading="lazy">
+            <img src="assets/shot-clinica.png" alt="Site da clínica gerado pelo Attria" width="1920" height="1080" loading="lazy">
             <figcaption>O site da clínica, gerado pelo Attria</figcaption>
           </figure>
           <figure class="col-phone col-d" data-parallax="0.2">
-            <img src="assets/shot-mobile-agenda.png" alt="Agenda no celular" loading="lazy">
+            <img src="assets/shot-mobile-agenda.png" alt="Agenda no celular" width="780" height="1688" loading="lazy">
           </figure>
           <figure class="col-phone col-e" data-parallax="0.1">
-            <img src="assets/shot-mobile-dashboard.png" alt="Raio-X no celular" loading="lazy">
+            <img src="assets/shot-mobile-dashboard.png" alt="Raio-X no celular" width="780" height="1688" loading="lazy">
           </figure>
         </div>
 
-        <div class="demo reveal">
+        <div class="demo reveal" id="demo">
           <div class="film-head">
             <span class="kicker">A demo · clique à vontade</span>
             <span class="kicker kicker-dim">clínica fictícia · nenhum dado real</span>
@@ -277,11 +278,6 @@
 
   <!-- ═══════════════════ FECHO ═══════════════════ -->
   <section class="final">
-    <div class="ekg ekg-dark" aria-hidden="true">
-      <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path class="ekg-path" pathLength="100" d="M0 60 H330 L355 20 L385 95 L415 35 L440 60 H720 L745 20 L775 95 L805 35 L830 60 H1110 L1135 20 L1165 95 L1195 35 L1220 60 H1440" fill="none" stroke="#7fe0bc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
     <div class="wrap final-in">
       <img class="final-mark reveal" src="assets/logo.svg" alt="" width="64" height="64">
       <h2 class="final-title">
@@ -301,6 +297,6 @@
   </section>
 
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=batimento-vertical"></script>
 </body>
 </html>

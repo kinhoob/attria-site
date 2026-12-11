@@ -81,25 +81,71 @@
     counters.forEach(function (el) { el.textContent = el.getAttribute("data-count"); });
   }
 
-  // Traço EKG: desenha conforme o scroll (stroke-dashoffset 100 → 0)
-  var ekgPaths = document.querySelectorAll(".ekg-path");
-  function drawEkg() {
-    ekgPaths.forEach(function (path) {
-      var svg = path.closest("svg");
-      var r = svg.getBoundingClientRect();
-      var vh = window.innerHeight;
-      // progresso: 0 quando o topo do svg entra embaixo; 1 quando o centro passa do meio da tela
-      var p = (vh - r.top) / (vh * 0.75 + r.height);
-      p = Math.max(0, Math.min(1, p));
-      path.style.strokeDashoffset = String(100 - p * 100);
-    });
-  }
-  if (!reduced) {
-    window.addEventListener("scroll", drawEkg, { passive: true });
-    window.addEventListener("resize", drawEkg);
-    drawEkg();
-  } else {
-    ekgPaths.forEach(function (p) { p.style.strokeDashoffset = "0"; });
+  // O traço segue a altura real dos capítulos, sem esticar os batimentos.
+  var spine = document.querySelector(".pulse-spine");
+  if (spine) {
+    var trace = spine.querySelector("#pulse-trace");
+    var ink = spine.querySelector("#pulse-ink");
+    var clip = spine.querySelector("#pulse-reveal rect");
+    var beats = document.querySelectorAll(".hero, .chapter, .final");
+    var dark = document.querySelectorAll(".marquee, .chapter-dark, .final");
+    var height = 0;
+    var pulseFrame = 0;
+    var lightInk = "var(--emerald)";
+    var darkInk = "var(--mint)";
+    function pulseStop(offset, color) {
+      var stop = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+      stop.setAttribute("offset", String(Math.max(0, Math.min(1, offset / height))));
+      stop.style.stopColor = color;
+      ink.appendChild(stop);
+    }
+    function drawPulse() {
+      pulseFrame = 0;
+      var bottom = window.innerHeight - spine.getBoundingClientRect().top;
+      clip.setAttribute("height", String(reduced ? height : Math.max(0, Math.min(height, bottom))));
+    }
+    function layoutPulse() {
+      var origin = spine.getBoundingClientRect().top;
+      height = spine.clientHeight;
+      if (!height) return;
+      spine.setAttribute("viewBox", "0 0 48 " + height);
+      ink.setAttribute("y2", String(height));
+      var d = "M24 0";
+      beats.forEach(function (section, i) {
+        var y = Math.round(section.getBoundingClientRect().top - origin + (i === 0 ? 235 : 49));
+        d += " V" + (y - 25) + " L18 " + (y - 18) + " L24 " + (y - 12) +
+          " L40 " + (y - 6) + " L7 " + (y + 2) + " L29 " + (y + 10) +
+          " L21 " + (y + 17) + " L24 " + (y + 24);
+      });
+      trace.setAttribute("d", d + " V" + height);
+      ink.replaceChildren();
+      pulseStop(0, lightInk);
+      var groups = [];
+      dark.forEach(function (section) {
+        var r = section.getBoundingClientRect();
+        var start = r.top - origin;
+        var end = r.bottom - origin;
+        var last = groups[groups.length - 1];
+        if (last && Math.abs(last[1] - start) < 1) last[1] = end;
+        else groups.push([start, end]);
+      });
+      groups.forEach(function (group) {
+        pulseStop(group[0], lightInk);
+        pulseStop(group[0], darkInk);
+        pulseStop(group[1], darkInk);
+        pulseStop(group[1], lightInk);
+      });
+      drawPulse();
+    }
+    if ("ResizeObserver" in window) {
+      var pulseObserver = new ResizeObserver(layoutPulse);
+      beats.forEach(function (section) { pulseObserver.observe(section); });
+    }
+    window.addEventListener("resize", layoutPulse);
+    if (!reduced) window.addEventListener("scroll", function () {
+      if (!pulseFrame) pulseFrame = requestAnimationFrame(drawPulse);
+    }, { passive: true });
+    layoutPulse();
   }
 
   // Parallax sutil nas imagens com data-parallax
