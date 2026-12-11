@@ -277,6 +277,9 @@ body {
 }
 
 /* ---------- Responsivo ---------- */
+@media (min-width: 981px) {
+  .hero-shot { margin-top: clamp(120px, 12vw, 170px); }
+}
 @media (max-width: 980px) {
   .chapter-grid { grid-template-columns: 1fr; }
   .chapter-side { flex-direction: row; align-items: baseline; }
