@@ -38,6 +38,24 @@
       }, { threshold: 0.2 });
       fo.observe(finalSec);
     }
+    // Varredura de segurança: scroll rápido pode pular frames do IntersectionObserver;
+    // qualquer .reveal que já passou pela dobra entra mesmo sem o evento.
+    var sweepRaf = null;
+    function sweepReveals() {
+      sweepRaf = null;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      reveals.forEach(function (el) {
+        if (!el.classList.contains("in") && el.getBoundingClientRect().top < vh) {
+          el.classList.add("in"); io.unobserve(el);
+        }
+      });
+      if (finalSec && !finalSec.classList.contains("in") && finalSec.getBoundingClientRect().top < vh * 0.9) {
+        finalSec.classList.add("in");
+      }
+    }
+    window.addEventListener("scroll", function () {
+      if (!sweepRaf) sweepRaf = requestAnimationFrame(sweepReveals);
+    }, { passive: true });
   }
 
   // Count-up
