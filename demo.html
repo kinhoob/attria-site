@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attria · Demonstração interativa</title>
+<meta name="description" content="Demonstração interativa do Attria com dados fictícios. Nenhuma informação real, pagamento ou mensagem é enviada.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,620;0,9..144,700;1,9..144,400;1,9..144,620&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pine-1:#0b2e23; --pine-2:#103a2c; --pine-3:#16493a;
+  --emerald:#0e8a67; --mint:#7de3b8; --mint-dim:#c9f2de;
+  --paper:#f4efe4; --surface:#fbf8f1; --card:#ffffff;
+  --ink:#101f18; --ink-2:#4d5e55; --ink-3:#8aa096;
+  --line:#e4dccb; --line-soft:#eee8d9;
+  --amber:#b97d10; --amber-bg:#fdf3df; --red:#c0392b; --red-bg:#fbe9e4;
+  --blue:#2563eb; --blue-bg:#e8effd;
+  --font-title:"Fraunces", Georgia, serif; --font-body:"Manrope", system-ui, sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { font-family:var(--font-body); background:var(--paper); color:var(--ink); font-size:15px; }
+button { font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+.demo-app { min-height:100vh; display:grid; grid-template-columns:230px 1fr; }
+
+/* ---------- barra de aviso demo ---------- */
+.demo-banner {
+  position:sticky; top:0; z-index:60; grid-column:1 / -1;
+  background:var(--pine-1); color:var(--mint);
+  font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+  display:flex; align-items:center; justify-content:center; gap:10px; padding:9px 14px; text-align:center;
+}
+.demo-banner .dot { width:7px; height:7px; border-radius:99px; background:var(--mint); animation:pulse 2s infinite; flex:none; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* ---------- sidebar ---------- */
+.side { background:var(--pine-1); color:#cfe0d6; padding:22px 16px; display:flex; flex-direction:column; gap:4px; position:sticky; top:36px; height:calc(100vh - 36px); }
+.side-logo { display:flex; align-items:center; gap:10px; padding:2px 8px 18px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:14px; }
+.side-logo img { width:30px; height:30px; }
+.side-logo b { font-family:var(--font-title); font-weight:620; font-size:20px; color:#fff; }
+.side-clinic { display:flex; gap:9px; align-items:center; background:var(--pine-2); border:1px solid rgba(255,255,255,.07); border-radius:12px; padding:9px 10px; margin-bottom:16px; }
+.side-clinic .avatar { width:30px; height:30px; border-radius:9px; background:var(--amber-bg); color:var(--amber); font-weight:800; font-size:11px; display:grid; place-items:center; flex:none; }
+.side-clinic b { display:block; font-size:12px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.side-clinic span { display:block; font-size:10.5px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.side-label { font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; color:#5f7a6d; padding:10px 10px 6px; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:11px; font-size:13.5px; font-weight:600; color:#b9cdc1; text-align:left; width:100%; transition:background .15s, color .15s; }
+.nav-item:hover { background:rgba(255,255,255,.05); color:#fff; }
+.nav-item.active { background:var(--emerald); color:#fff; }
+.nav-item .ic { width:17px; height:17px; flex:none; }
+.side-note { margin-top:auto; font-size:11px; color:#5f7a6d; line-height:1.55; padding:12px 10px 4px; border-top:1px solid rgba(255,255,255,.08); }
+
+/* ---------- conteúdo ---------- */
+.main { padding:26px clamp(16px,3vw,40px) 90px; min-width:0; }
+.main-head { display:flex; justify-content:space-between; align-items:flex-end; gap:14px; margin-bottom:20px; flex-wrap:wrap; }
+.main-head h1 { font-family:var(--font-title); font-weight:620; font-size:clamp(24px,3vw,32px); letter-spacing:-.01em; }
+.main-head p { color:var(--ink-2); font-size:13px; margin-top:4px; }
+.head-actions { display:flex; gap:10px; align-items:center; }
+.pill-date { background:var(--card); border:1px solid var(--line); border-radius:99px; padding:8px 14px; font-size:12px; font-weight:600; color:var(--ink-2); }
+.btn-ghost { background:var(--card); border:1.5px solid var(--line); border-radius:99px; padding:8px 16px; font-size:12.5px; font-weight:700; color:var(--ink); transition:border-color .15s; }
+.btn-ghost:hover { border-color:var(--emerald); }
+
+/* ---------- KPIs ---------- */
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px; }
+.kpi { background:var(--card); border:1px solid var(--line-soft); border-radius:16px; padding:18px; position:relative; }
+.kpi.dark { background:var(--pine-1); border-color:var(--pine-1); color:#fff; }
+.kpi .tag { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-2); display:flex; justify-content:space-between; gap:6px; }
+.kpi.dark .tag { color:#9db8ab; }
+.kpi .val { font-family:var(--font-title); font-weight:620; font-size:clamp(22px,2.4vw,30px); margin:8px 0 2px; letter-spacing:-.01em; }
+.kpi .sub { font-size:11.5px; color:var(--ink-3); }
+.kpi.dark .sub { color:#7fa090; }
+.kpi .chip-mini { font-size:10px; font-weight:800; background:var(--amber-bg); color:var(--amber); padding:3px 8px; border-radius:99px; white-space:nowrap; }
+.meter { height:5px; border-radius:99px; background:rgba(255,255,255,.14); margin-top:10px; overflow:hidden; }
+.meter i { display:block; height:100%; background:var(--mint); border-radius:99px; width:0; transition:width 1.2s cubic-bezier(.2,.7,.2,1); }
+
+/* ---------- cartões genéricos ---------- */
+.card { background:var(--card); border:1px solid var(--line-soft); border-radius:18px; }
+.card-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px 20px 0; flex-wrap:wrap; }
+.card-head h3 { font-family:var(--font-title); font-weight:620; font-size:18px; }
+.card-head .hint { font-size:11.5px; color:var(--ink-3); }
+.seg { display:inline-flex; background:var(--paper); border-radius:99px; padding:3px; gap:2px; }
+.seg button { padding:6px 14px; border-radius:99px; font-size:12px; font-weight:700; color:var(--ink-2); transition:all .15s; }
+.seg button.on { background:var(--pine-1); color:#fff; }
+
+/* ---------- gráfico ---------- */
+.chart-card { background:var(--pine-1); color:#fff; border-radius:18px; padding:22px; margin-bottom:16px; }
+.chart-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+.chart-legend { display:flex; gap:22px; flex-wrap:wrap; margin:6px 0 12px; }
+.chart-legend .lg { font-size:12px; color:#9db8ab; }
+.chart-legend .lg b { display:block; font-family:var(--font-title); font-size:20px; color:#fff; font-weight:620; }
+.chart-legend .sw { display:inline-block; width:9px; height:9px; border-radius:99px; margin-right:6px; }
+.chart-scroll { overflow-x:auto; scrollbar-width:none; }
+.chart-scroll::-webkit-scrollbar { display:none; }
+.chart { display:flex; align-items:flex-end; gap:8px; height:170px; min-width:520px; padding-top:8px; }
+.bar-g { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end; }
+.bar-g .bars { display:flex; align-items:flex-end; gap:4px; height:100%; }
+.bar { width:14px; border-radius:6px 6px 3px 3px; background:#2c5a48; min-height:4px; transition:height .7s cubic-bezier(.2,.7,.2,1); }
+.bar.b2 { width:8px; background:var(--mint); opacity:.85; }
+.bar-g.hl .bar { background:var(--mint); }
+.bar-g .lb { font-size:10px; color:#7fa090; }
+.chart-tip { font-size:11.5px; color:var(--mint-dim); background:var(--pine-2); border:1px solid var(--pine-3); border-radius:99px; padding:5px 12px; }
+
+/* ---------- fila ---------- */
+.fila-filters { display:flex; gap:8px; flex-wrap:wrap; padding:14px 20px 6px; }
+.fchip { border:1.5px solid var(--line); background:var(--surface); border-radius:99px; padding:7px 14px; font-size:12px; font-weight:700; color:var(--ink-2); transition:all .15s; }
+.fchip.on { background:var(--pine-1); border-color:var(--pine-1); color:#fff; }
+.fila-row { display:flex; align-items:center; gap:14px; padding:14px 20px; border-top:1px solid var(--line-soft); }
+.fila-row .avatar { width:36px; height:36px; border-radius:99px; background:var(--paper); color:var(--ink-2); font-weight:800; font-size:11px; display:grid; place-items:center; flex:none; }
+.fila-row .who { flex:1; min-width:0; }
+.fila-row .who b { font-size:13.5px; display:block; }
+.fila-row .who span { font-size:11.5px; color:var(--ink-3); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fila-row .money { text-align:right; }
+.fila-row .money b { font-size:13.5px; display:block; }
+.fila-row .money span { font-size:11px; color:var(--amber); font-weight:700; display:block; }
+
+/* ---------- agenda ---------- */
+.agenda-meta { font-size:13px; color:var(--ink-2); margin-top:6px; }
+.agenda-meta b { color:var(--emerald); }
+.agenda-meta .risk { color:var(--red); font-weight:700; }
+.day-tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.day-tab { background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:10px 18px; text-align:center; min-width:86px; transition:all .15s; }
+.day-tab .dw { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); font-weight:800; display:block; }
+.day-tab .dn { font-family:var(--font-title); font-size:20px; font-weight:620; }
+.day-tab.on { background:var(--pine-1); border-color:var(--pine-1); color:#fff; }
+.day-tab.on .dw { color:var(--mint); }
+.appts { display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:12px; }
+.appt { background:var(--card); border:1px solid var(--line-soft); border-radius:16px; padding:16px; transition:opacity .25s, transform .25s; }
+.appt.off { opacity:.45; }
+.appt-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+.appt-top .hora { font-weight:800; font-size:13px; }
+.appt h4 { font-size:14px; font-weight:800; }
+.appt .proc { font-size:11.5px; color:var(--ink-3); margin:3px 0 10px; }
+.chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.chip { font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:99px; letter-spacing:.02em; }
+.chip.ok { background:#e2f6ec; color:var(--emerald); }
+.chip.warn { background:var(--amber-bg); color:var(--amber); }
+.chip.bad { background:var(--red-bg); color:var(--red); }
+.chip.info { background:var(--blue-bg); color:var(--blue); }
+.chip.neutral { background:var(--paper); color:var(--ink-2); }
+.appt-actions { display:flex; gap:7px; flex-wrap:wrap; }
+.abtn { border:1.5px solid var(--line); border-radius:99px; padding:7px 13px; font-size:11.5px; font-weight:800; color:var(--ink); background:var(--surface); transition:all .15s; }
+.abtn:hover { border-color:var(--emerald); color:var(--emerald); }
+.abtn.go { background:var(--emerald); border-color:var(--emerald); color:#fff; }
+.abtn.go:hover { filter:brightness(1.08); }
+.abtn.danger:hover { border-color:var(--red); color:var(--red); }
+
+/* ---------- financeiro ---------- */
+.fin-list .fila-row .money span { color:var(--ink-3); font-weight:600; }
+.fin-list .fila-row.received .money b { color:var(--emerald); }
+
+/* ---------- toast ---------- */
+.toast {
+  position:fixed; left:50%; bottom:22px; transform:translate(-50%,80px); z-index:90;
+  background:var(--pine-1); color:#fff; border:1px solid var(--pine-3);
+  font-size:12.5px; font-weight:600; padding:12px 20px; border-radius:99px;
+  box-shadow:0 14px 40px rgba(11,46,35,.35); opacity:0; transition:all .35s cubic-bezier(.2,.7,.2,1);
+  max-width:min(90vw,480px); text-align:center; pointer-events:none;
+}
+.toast.show { transform:translate(-50%,0); opacity:1; }
+.toast b { color:var(--mint); }
+
+/* ---------- barra inferior mobile ---------- */
+.tabbar { display:none; }
+.demo-foot { grid-column:1 / -1; background:var(--paper); border-top:1px solid var(--line); padding:14px 18px; font-size:11px; color:var(--ink-3); text-align:center; line-height:1.6; }
+
+.view { display:none; }
+.view.on { display:block; animation:vin .35s ease; }
+@keyframes vin { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+
+@media (max-width:900px) { .kpis { grid-template-columns:repeat(2,1fr); } }
+@media (max-width:520px) {
+  .kpi { padding:14px; }
+  .kpi .tag { font-size:9.5px; }
+  .kpi .val { font-size:21px; white-space:nowrap; }
+  .kpi .sub { font-size:10.5px; }
+  .chip-mini { display:none; }
+}
+@media (max-width:760px) {
+  .demo-app { grid-template-columns:1fr; }
+  .side { display:none; }
+  .main { padding:18px 14px 120px; }
+  .tabbar {
+    display:grid; grid-template-columns:repeat(3,1fr); position:fixed; left:0; right:0; bottom:0; z-index:80;
+    background:var(--pine-1); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); gap:4px;
+  }
+  .tabbar button { color:#9db8ab; font-size:10.5px; font-weight:800; padding:9px 4px; border-radius:10px; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .tabbar button.on { background:var(--emerald); color:#fff; }
+  .tabbar .ic { width:18px; height:18px; }
+}
+</style>
+</head>
+<body>
+<div class="demo-app">
+  <div class="demo-banner"><span class="dot"></span> Demonstração · dados 100% fictícios · nada aqui é enviado de verdade</div>
+
+  <aside class="side">
+    <div class="side-logo"><img src="assets/logo.svg" alt="Attria"><b>Attria</b></div>
+    <div class="side-clinic">
+      <span class="avatar">HV</span>
+      <div><b>Dra. Helena Vilar</b><span>Clínica Meridiano · Estética</span></div>
+    </div>
+    <div class="side-label">Operação</div>
+    <button class="nav-item active" data-view="raiox">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      Raio-X do dia
+    </button>
+    <button class="nav-item" data-view="agenda">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+      Agenda Blindada
+    </button>
+    <button class="nav-item" data-view="fin">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>
+      Financeiro &amp; Pix
+    </button>
+    <div class="side-note">Esta é uma vitrine com 3 dos módulos. A versão real tem prontuário, CRM, Radar SUS, site da clínica e mais.</div>
+  </aside>
+
+  <main class="main">
+    <div class="main-head">
+      <div>
+        <h1 id="view-title">Raio-X do dia</h1>
+        <p id="view-sub">Quanto já está garantido no caixa hoje, onde há sangria e onde agir agora.</p>
+        <p class="agenda-meta" id="agenda-meta" style="display:none"></p>
+      </div>
+      <div class="head-actions">
+        <span class="pill-date">Sexta-feira, 11 de dezembro</span>
+        <button class="btn-ghost" id="btn-refresh">↻ Atualizar</button>
+      </div>
+    </div>
+
+    <!-- ═══ RAIO-X ═══ -->
+    <section class="view on" id="view-raiox">
+      <div class="kpis">
+        <div class="kpi dark">
+          <div class="tag">Caixa garantido hoje</div>
+          <div class="val" data-count="2190" data-money="1">R$ 0</div>
+          <div class="sub">de R$ 3.290,00 previstos</div>
+          <div class="meter"><i id="meter1"></i></div>
+          <div class="sub" style="margin-top:6px">70% com sinal Pix</div>
+        </div>
+        <div class="kpi">
+          <div class="tag">Dinheiro em risco <span class="chip-mini">10 ações</span></div>
+          <div class="val" data-count="7200" data-money="1">R$ 0</div>
+          <div class="sub">Recuperado: R$ 3.080,00</div>
+        </div>
+        <div class="kpi">
+          <div class="tag">Falta evitada (30 dias)</div>
+          <div class="val" data-count="1820" data-money="1">R$ 0</div>
+          <div class="sub">Sinais Pix: R$ 330,00</div>
+        </div>
+        <div class="kpi">
+          <div class="tag">Mudanças na tabela SUS</div>
+          <div class="val">0</div>
+          <div class="sub">0 revogados · 0 reajustes</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-top">
+          <div>
+            <h3 style="font-family:var(--font-title);font-weight:620;font-size:18px">Série real do caixa</h3>
+            <div class="chart-legend">
+              <div class="lg"><span class="sw" style="background:#2c5a48"></span>Confirmado<b id="lg-conf">R$ 11.890,00</b></div>
+              <div class="lg"><span class="sw" style="background:var(--mint)"></span>No-show evitado<b id="lg-evit">R$ 1.702,40</b></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <span class="chart-tip" id="chart-tip">11/12 · R$ 2.190,00 · 7 consulta(s)</span>
+            <div class="seg" id="chart-seg">
+              <button data-d="7">7d</button><button data-d="14" class="on">14d</button><button data-d="30">30d</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-scroll"><div class="chart" id="chart"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Fila de ação imediata</h3><div class="hint">Priorizada por urgência e dinheiro em jogo agora</div></div>
+        </div>
+        <div class="fila-filters" id="fila-filters">
+          <button class="fchip on" data-f="todas">Todas</button>
+          <button class="fchip" data-f="sinal">Sinal Pix</button>
+          <button class="fchip" data-f="recepcao">Recepção</button>
+          <button class="fchip" data-f="orcamento">Orçamentos</button>
+        </div>
+        <div id="fila-rows"></div>
+      </div>
+    </section>
+
+    <!-- ═══ AGENDA ═══ -->
+    <section class="view" id="view-agenda">
+      <div class="day-tabs" id="day-tabs"></div>
+      <div class="appts" id="appts"></div>
+    </section>
+
+    <!-- ═══ FINANCEIRO ═══ -->
+    <section class="view" id="view-fin">
+      <div class="kpis">
+        <div class="kpi dark">
+          <div class="tag">Recebido no mês</div>
+          <div class="val" id="fin-recebido">R$ 9.070,00</div>
+          <div class="sub">+36,1% vs. novembro</div>
+        </div>
+        <div class="kpi">
+          <div class="tag">A receber</div>
+          <div class="val" id="fin-areceber">R$ 6.180,00</div>
+          <div class="sub">sinais + restantes de consulta</div>
+        </div>
+        <div class="kpi">
+          <div class="tag">Despesas do mês</div>
+          <div class="val">R$ 2.890,00</div>
+          <div class="sub">88,7% das previstas</div>
+        </div>
+        <div class="kpi">
+          <div class="tag">A distribuir</div>
+          <div class="val">R$ 1.150,00</div>
+          <div class="sub">repasse da equipe pendente</div>
+        </div>
+      </div>
+
+      <div class="chart-card" style="margin-bottom:16px">
+        <div class="chart-top">
+          <div>
+            <h3 style="font-family:var(--font-title);font-weight:620;font-size:18px">Receita por mês</h3>
+            <div class="chart-legend">
+              <div class="lg">Dez 2026 · Attria<b>R$ 9.070,00</b></div>
+              <div class="lg">Antes do Attria (média)<b>R$ 5.400,00</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-scroll"><div class="chart" id="fin-chart"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Recebimentos</h3><div class="hint">Clique em "marcar recebido" e veja o caixa reagir</div></div>
+        </div>
+        <div class="fin-list" id="fin-rows"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="on" data-view="raiox">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      Raio-X
+    </button>
+    <button data-view="agenda">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+      Agenda
+    </button>
+    <button data-view="fin">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>
+      Financeiro
+    </button>
+  </nav>
+
+  <div class="demo-foot">Demonstração interativa do Attria com dados 100% fictícios — nenhuma informação real é usada, nenhum pagamento Pix é cobrado e nenhuma mensagem é enviada. Na clínica de verdade, cada botão destes age de verdade.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var R$ = function (v) { return "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
+  /* ---------- toast ---------- */
+  var toastEl = document.getElementById("toast"), toastT = null;
+  function toast(html) {
+    toastEl.innerHTML = html;
+    toastEl.classList.add("show");
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.classList.remove("show"); }, 3400);
+  }
+
+  /* ---------- navegação ---------- */
+  var titles = {
+    raiox: ["Raio-X do dia", "Quanto já está garantido no caixa hoje, onde há sangria e onde agir agora."],
+    agenda: ["Agenda Blindada", "Cada horário só existe com sinal pago. Falta vira exceção."],
+    fin: ["Financeiro & Pix", "O que entrou, o que saiu e o que sobrou — sem planilha paralela."]
+  };
+  function go(view) {
+    document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("on"); });
+    document.getElementById("view-" + view).classList.add("on");
+    document.querySelectorAll("[data-view]").forEach(function (b) { b.classList.toggle("on", false); });
+    document.querySelectorAll(".nav-item, .tabbar button").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-view") === view && b.classList.contains("nav-item"));
+      if (b.parentElement.classList.contains("tabbar")) b.classList.toggle("on", b.getAttribute("data-view") === view);
+    });
+    document.getElementById("view-title").textContent = titles[view][0];
+    document.getElementById("view-sub").textContent = titles[view][1];
+    document.getElementById("agenda-meta").style.display = view === "agenda" ? "" : "none";
+    document.getElementById("view-sub").style.display = view === "agenda" ? "none" : "";
+    if (view === "agenda") updateAgendaMeta();
+  }
+  document.querySelectorAll("[data-view]").forEach(function (b) {
+    b.addEventListener("click", function () { go(b.getAttribute("data-view")); });
+  });
+
+  document.getElementById("btn-refresh").addEventListener("click", function () {
+    toast("<b>Sincronizado.</b> Na versão real, isso puxa agenda, Pix e WhatsApp em tempo real.");
+  });
+
+  /* ---------- count-up ---------- */
+  document.querySelectorAll("[data-count]").forEach(function (el) {
+    var target = parseInt(el.getAttribute("data-count"), 10), start = null;
+    function tick(ts) {
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / 1100);
+      el.textContent = R$(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+  setTimeout(function () { document.getElementById("meter1").style.width = "70%"; }, 300);
+
+  /* ---------- gráfico Raio-X ---------- */
+  var chartData = {
+    "7":  { conf: [680, 940, 1120, 830, 1450, 1690, 2190], evit: [90, 120, 180, 140, 260, 310, 602],
+            labels: ["05/12","06/12","07/12","08/12","09/12","10/12","11/12"], total: 9190, evitT: 1702.40, hl: 6, tip: "11/12 · R$ 2.190,00 · 7 consulta(s)" },
+    "14": { conf: [520, 760, 680, 940, 1120, 830, 1450, 610, 880, 720, 990, 1690, 1890, 2190], evit: [60, 90, 80, 120, 180, 140, 260, 90, 130, 110, 150, 310, 280, 602],
+            labels: ["28/11","29/11","30/11","01/12","02/12","03/12","04/12","05/12","06/12","07/12","08/12","09/12","10/12","11/12"], total: 11890, evitT: 1702.40, hl: 13, tip: "11/12 · R$ 2.190,00 · 7 consulta(s)" },
+    "30": { conf: [380, 420, 520, 760, 680, 940, 1120, 830, 1450, 610, 880, 720, 990, 1040, 890, 960, 1100, 1230, 980, 870, 1150, 1290, 1050, 940, 1180, 1320, 1450, 1690, 1890, 2190],
+            evit: [40, 50, 60, 90, 80, 120, 180, 140, 260, 90, 130, 110, 150, 170, 140, 160, 180, 200, 160, 140, 190, 210, 170, 150, 190, 220, 260, 310, 280, 602],
+            labels: null, total: 26480, evitT: 5140.90, hl: 29, tip: "30 dias · R$ 26.480,00 confirmados" }
+  };
+  var chart = document.getElementById("chart");
+  function renderChart(key) {
+    var d = chartData[key], max = Math.max.apply(null, d.conf);
+    chart.innerHTML = "";
+    d.conf.forEach(function (v, i) {
+      var g = document.createElement("div");
+      g.className = "bar-g" + (i === d.hl ? " hl" : "");
+      var h1 = Math.max(4, Math.round((v / max) * 150));
+      var h2 = Math.max(3, Math.round((d.evit[i] / max) * 150));
+      g.innerHTML = '<div class="bars"><div class="bar" style="height:0"></div><div class="bar b2" style="height:0"></div></div>' +
+                    (d.labels ? '<span class="lb">' + d.labels[i] + "</span>" : "");
+      chart.appendChild(g);
+      (function (g, h1, h2) {
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          g.querySelector(".bar").style.height = h1 + "px";
+          g.querySelector(".bar.b2").style.height = h2 + "px";
+        }); });
+      })(g, h1, h2);
+    });
+    document.getElementById("lg-conf").textContent = R$(d.total);
+    document.getElementById("lg-evit").textContent = R$(d.evitT);
+    document.getElementById("chart-tip").textContent = d.tip;
+  }
+  document.getElementById("chart-seg").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    this.querySelectorAll("button").forEach(function (x) { x.classList.remove("on"); });
+    b.classList.add("on");
+    renderChart(b.getAttribute("data-d"));
+  });
+  renderChart("14");
+
+  /* ---------- fila de ação ---------- */
+  var fila = [
+    { n: "Beatriz Vasconcelos", i: "BV", d: "Programa Metabólico & Energia 90 dias · visualizou e não fechou", v: 2150, sinal: 350, f: "orcamento", acao: "Cobrar sinal" },
+    { n: "Thiago Sampaio", i: "TS", d: "Protocolo Longevidade & Performance · aguardando resposta", v: 1850, sinal: 500, f: "sinal", acao: "Cobrar sinal" },
+    { n: "Carlos Eduardo Menezes", i: "CM", d: "Check-up de hoje 14:00 sem sinal · risco de cadeira vazia", v: 680, sinal: 150, f: "sinal", acao: "Cobrar sinal" },
+    { n: "Camila Rocha", i: "CR", d: "Retorno vencido há 22 dias · sem reagendamento", v: 450, sinal: 90, f: "recepcao", acao: "Reagendar" },
+    { n: "Ricardo Peixoto", i: "RP", d: "Pediu orçamento de harmonização pelo site há 2 dias", v: 1200, sinal: 0, f: "orcamento", acao: "Responder" }
+  ];
+  function renderFila(filter) {
+    var box = document.getElementById("fila-rows");
+    box.innerHTML = "";
+    fila.filter(function (r) { return filter === "todas" || r.f === filter; }).forEach(function (r) {
+      var row = document.createElement("div");
+      row.className = "fila-row";
+      row.innerHTML = '<span class="avatar">' + r.i + "</span>" +
+        '<div class="who"><b>' + r.n + "</b><span>" + r.d + "</span></div>" +
+        '<div class="money"><b>' + R$(r.v) + "</b>" + (r.sinal ? "<span>Sinal " + R$(r.sinal) + "</span>" : "") + "</div>" +
+        '<button class="abtn go">' + r.acao + "</button>";
+      row.querySelector("button").addEventListener("click", function () {
+        toast("<b>" + r.n.split(" ")[0] + ":</b> na versão real, o atendente de IA cobra o sinal no Pix pelo WhatsApp da clínica — aqui é só demonstração.");
+      });
+      box.appendChild(row);
+    });
+    if (!box.children.length) box.innerHTML = '<div class="fila-row"><span style="color:var(--ink-3);font-size:13px">Nada por aqui. A fila zerou.</span></div>';
+  }
+  document.getElementById("fila-filters").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    this.querySelectorAll("button").forEach(function (x) { x.classList.remove("on"); });
+    b.classList.add("on");
+    renderFila(b.getAttribute("data-f"));
+  });
+  renderFila("todas");
+
+  /* ---------- agenda ---------- */
+  var dias = [
+    { dw: "Qui", dn: "10", appts: [
+      { h: "08:30", n: "Ricardo Peixoto", p: "Consulta Cardiológica Preventiva · Consultório 01", st: "Concluída", pix: "pago", done: true },
+      { h: "09:00", n: "Ana Beatriz Nunes", p: "Harmonização · Consultório 02", st: "Concluída", pix: "pago", done: true },
+      { h: "10:30", n: "João Victor Lins", p: "Retorno de Exames · Consultório 01", st: "Faltou", pix: "sinal", done: true },
+      { h: "14:00", n: "Sofia Martins", p: "Bioimpedância · Consultório 03", st: "Concluída", pix: "pago", done: true }
+    ]},
+    { dw: "Sex", dn: "11", appts: [
+      { h: "09:30", n: "Mariana Albuquerque", p: "Check-up Executivo + ECG · Consultório 01", st: "Chamado na TV", pix: "pago", step: 2 },
+      { h: "10:00", n: "Juliana Ferraz", p: "Protocolo Metabólico & Nutrologia · Consultório 03", st: "Na recepção", pix: "pago", step: 1 },
+      { h: "11:00", n: "Felipe Augusto Barros", p: "Bioimpedância + Plano Alimentar · Consultório 03", st: "Na recepção", pix: "pago", step: 1 },
+      { h: "14:00", n: "Carlos Eduardo Menezes", p: "Check-up Executivo + ECG · Consultório 01", st: "Agendado", pix: "pendente", step: 0 },
+      { h: "15:30", n: "Camila Rocha", p: "Consulta Clínica Completa · Consultório 01", st: "Agendado", pix: "sinal", step: 0 },
+      { h: "17:00", n: "Beatriz Vasconcelos", p: "Retorno de Exames & Ajustes · Consultório 01", st: "Confirmado", pix: "pago", step: 0 }
+    ]},
+    { dw: "Sáb", dn: "12", appts: [
+      { h: "08:00", n: "Paulo Henrique Dias", p: "Check-up · Consultório 01", st: "Confirmado", pix: "pago", step: 0 },
+      { h: "09:30", n: "Larissa Campos", p: "Harmonização · Consultório 02", st: "Agendado", pix: "sinal", step: 0 },
+      { h: "11:00", n: "Marcos Vinícius Reis", p: "Consulta Clínica · Consultório 01", st: "Agendado", pix: "pendente", step: 0 }
+    ]}
+  ];
+  var diaAtual = 1;
+
+  function pixChip(a) {
+    if (a.pix === "pago") return '<span class="chip ok">✓ Pix pago</span>';
+    if (a.pix === "sinal") return '<span class="chip warn">◔ Sinal R$ 90,00</span>';
+    return '<span class="chip bad">◌ Pix pendente</span>';
+  }
+  function stChip(a) {
+    var map = { "Concluída": "neutral", "Chamado na TV": "info", "Na recepção": "info", "Agendado": "warn", "Confirmado": "ok", "Em consulta": "ok", "Faltou": "bad" };
+    return '<span class="chip ' + (map[a.st] || "neutral") + '">' + a.st + "</span>";
+  }
+  function apptButtons(a) {
+    if (a.done) {
+      if (a.st === "Faltou") return '<button class="abtn" data-act="sinal">Sinal retido ✓</button><button class="abtn" data-act="reagendar">Reagendar</button>';
+      return '<button class="abtn" data-act="resumo">Ver resumo</button>';
+    }
+    if (a.st === "Agendado" || a.st === "Confirmado") {
+      var b = '<button class="abtn go" data-act="chegou">Chegou</button><button class="abtn danger" data-act="faltou">Faltou</button>';
+      if (a.pix === "pendente") b += '<button class="abtn" data-act="pix">Baixar Pix</button>';
+      if (a.pix === "sinal") b += '<button class="abtn" data-act="pix">Baixar restante</button>';
+      return b;
+    }
+    if (a.st === "Na recepção") return '<button class="abtn go" data-act="tv">Chamar na TV</button><button class="abtn" data-act="consulta">Em consulta</button>';
+    if (a.st === "Chamado na TV") return '<button class="abtn go" data-act="consulta">Em consulta</button><button class="abtn" data-act="tv">Rechamar</button>';
+    if (a.st === "Em consulta") return '<button class="abtn go" data-act="concluir">Concluir</button>';
+    return "";
+  }
+  function renderAgenda() {
+    var tabs = document.getElementById("day-tabs");
+    tabs.innerHTML = "";
+    dias.forEach(function (d, i) {
+      var b = document.createElement("button");
+      b.className = "day-tab" + (i === diaAtual ? " on" : "");
+      b.innerHTML = '<span class="dw">' + d.dw + '</span><span class="dn">' + d.dn + "</span>";
+      b.addEventListener("click", function () { diaAtual = i; renderAgenda(); });
+      tabs.appendChild(b);
+    });
+    var box = document.getElementById("appts");
+    box.innerHTML = "";
+    dias[diaAtual].appts.forEach(function (a) {
+      var el = document.createElement("div");
+      el.className = "appt" + (a.done && a.st === "Faltou" ? " off" : "");
+      el.innerHTML = '<div class="appt-top"><span class="hora">' + a.h + "</span>" + stChip(a) + "</div>" +
+        "<h4>" + a.n + '</h4><div class="proc">' + a.p + "</div>" +
+        '<div class="chips">' + pixChip(a) + "</div>" +
+        '<div class="appt-actions">' + apptButtons(a) + "</div>";
+      el.querySelectorAll("[data-act]").forEach(function (btn) {
+        btn.addEventListener("click", function () { acaoAgenda(a, btn.getAttribute("data-act")); });
+      });
+      box.appendChild(el);
+    });
+    updateAgendaMeta();
+  }
+  function acaoAgenda(a, act) {
+    var nome = a.n.split(" ")[0];
+    if (act === "chegou") { a.st = "Na recepção"; toast("<b>" + nome + " chegou.</b> Na versão real, a recepção vê na hora e a TV já mostra a posição na fila."); }
+    else if (act === "tv") { a.st = "Chamado na TV"; toast("<b>" + nome + " chamado na TV.</b> Na clínica de verdade, o nome aparece na tela da sala de espera."); }
+    else if (act === "consulta") { a.st = "Em consulta"; toast("<b>" + nome + " em consulta.</b> O tempo de atendimento começa a contar para o Raio-X."); }
+    else if (act === "concluir") { a.st = "Concluída"; a.done = true; toast("<b>Consulta concluída.</b> O valor entra no caixa do dia automaticamente."); }
+    else if (act === "faltou") { a.st = "Faltou"; a.done = true; toast("<b>" + nome + " faltou.</b> Sem sinal, seria cadeira vazia. Com sinal, o valor fica retido e o horário vira encaixe."); }
+    else if (act === "pix") { a.pix = "pago"; toast("<b>Pix confirmado.</b> Aqui é simulação: nenhuma cobrança foi feita. Na clínica, o sinal cai na conta na hora."); }
+    else if (act === "sinal") { toast("O sinal de <b>" + nome + "</b> ficou retido — é assim que a falta deixa de ser prejuízo."); }
+    else if (act === "reagendar") { toast("Na versão real, o atendente de IA oferece novos horários pra <b>" + nome + "</b> no WhatsApp da clínica."); }
+    else if (act === "resumo") { toast("Na versão real, aqui abrem o resumo da consulta e o prontuário de <b>" + nome + "</b>."); }
+    renderAgenda();
+  }
+  function updateAgendaMeta() {
+    var aps = dias[1].appts;
+    var blind = aps.filter(function (a) { return a.pix === "pago" || a.pix === "sinal"; }).length;
+    var pct = Math.round((blind / aps.length) * 100);
+    var sinal = aps.filter(function (a) { return a.pix === "pago" || a.pix === "sinal"; }).length * 90 + 320;
+    var pend = aps.filter(function (a) { return a.pix === "pendente"; }).length;
+    document.getElementById("agenda-meta").innerHTML =
+      aps.length + " atendimento(s) · <b>" + pct + "% blindados</b> (" + R$(sinal) + " em sinal Pix)" +
+      (pend ? ' · <span class="risk">' + pend + " em risco de falta (sem sinal)</span>" : ' · <b>0 em risco de falta</b>');
+  }
+  renderAgenda();
+
+  /* ---------- financeiro ---------- */
+  var finMeses = { labels: ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],
+    vals: [4200, 4600, 5100, 4900, 5300, 5400, 5600, 5800, 6100, 6300, 6660, 9070] };
+  var finChart = document.getElementById("fin-chart");
+  (function () {
+    var max = Math.max.apply(null, finMeses.vals);
+    finMeses.vals.forEach(function (v, i) {
+      var g = document.createElement("div");
+      g.className = "bar-g" + (i === 11 ? " hl" : "");
+      g.innerHTML = '<div class="bars"><div class="bar" style="height:' + Math.max(6, Math.round((v / max) * 150)) + 'px"></div></div><span class="lb">' + finMeses.labels[i] + "</span>";
+      finChart.appendChild(g);
+    });
+  })();
+
+  var finAReceber = 6180, finRecebido = 9070;
+  var recebimentos = [
+    { n: "Mariana Albuquerque", d: "Check-up Executivo · restante da consulta", v: 550, ok: false },
+    { n: "Beatriz Vasconcelos", d: "Sinal · Programa Metabólico 90 dias", v: 350, ok: false },
+    { n: "Convênio SaúdeTotal", d: "Lote SUS/BPA de novembro", v: 4320, ok: false },
+    { n: "Juliana Ferraz", d: "Protocolo Metabólico · pago hoje 10:02", v: 700, ok: true },
+    { n: "Felipe Augusto Barros", d: "Bioimpedância · pago hoje 10:48", v: 320, ok: true }
+  ];
+  function renderFin() {
+    var box = document.getElementById("fin-rows");
+    box.innerHTML = "";
+    recebimentos.forEach(function (r) {
+      var row = document.createElement("div");
+      row.className = "fila-row" + (r.ok ? " received" : "");
+      row.innerHTML = '<span class="avatar">' + r.n.split(" ").map(function (w) { return w[0]; }).slice(0, 2).join("") + "</span>" +
+        '<div class="who"><b>' + r.n + "</b><span>" + r.d + "</span></div>" +
+        '<div class="money"><b>' + (r.ok ? "+ " : "") + R$(r.v) + "</b><span>" + (r.ok ? "recebido" : "pendente") + "</span></div>" +
+        (r.ok ? '<span class="chip ok">✓ no caixa</span>' : '<button class="abtn go">Marcar recebido</button>');
+      if (!r.ok) {
+        row.querySelector("button").addEventListener("click", function () {
+          r.ok = true;
+          finAReceber -= r.v; finRecebido += r.v;
+          document.getElementById("fin-areceber").textContent = R$(finAReceber);
+          document.getElementById("fin-recebido").textContent = R$(finRecebido);
+          toast("<b>" + R$(r.v) + " no caixa.</b> Simulação: nenhum Pix real foi movimentado.");
+          renderFin();
+        });
+      }
+      box.appendChild(row);
+    });
+  }
+  renderFin();
+})();
+</script>
+</body>
+</html>
