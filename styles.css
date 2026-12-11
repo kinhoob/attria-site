@@ -106,7 +106,7 @@ body {
 .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
 
 .hero-shot {
-  margin-top: clamp(50px, 7vw, 90px);
+  margin-top: clamp(80px, 10vw, 130px);
   margin-left: auto; width: min(760px, 82%);
   transform: rotate(-2.2deg);
   border: 2px solid var(--pine-1);
